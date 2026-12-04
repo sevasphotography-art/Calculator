@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bake n Sing: цена торта</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#36502f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bake n Sing">
+<style>
+/* Layout idea: форма по шагам слева, липкая карточка с итогом справа. Палитра: бежевый фон, глубокий зелёный, золото для акцентов. */
+:root{
+  --bg:#f3ead6; --card:#fcf8ec; --ink:#243020; --muted:#6b7459; --line:#decfa8;
+  --accent:#3b5634; --accent-ink:#fbf5e3; --soft:#ebe2c4; --good:#2f6b3a; --warn:#8a6212; --gold:#b8892b;
+  --hero-bg:#36502f; --hero-ink:#f6efdc; --hero-gold:#f0cf7a;
+  --display:Georgia,'Times New Roman',serif; --body:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#161e14; --card:#1f2a1c; --ink:#f1ead6; --muted:#aab397; --line:#38472f;
+    --accent:#8fb27f; --accent-ink:#142011; --soft:#2a3826; --good:#8fcf8f; --warn:#e3b95a; --gold:#d9ae4f;
+    --hero-bg:#2f4a2a; --hero-ink:#f1ead6; --hero-gold:#e8c36a;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#161e14; --card:#1f2a1c; --ink:#f1ead6; --muted:#aab397; --line:#38472f;
+  --accent:#8fb27f; --accent-ink:#142011; --soft:#2a3826; --good:#8fcf8f; --warn:#e3b95a; --gold:#d9ae4f;
+  --hero-bg:#2f4a2a; --hero-ink:#f1ead6; --hero-gold:#e8c36a;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.45;-webkit-text-size-adjust:100%}
+.wrap{max-width:1040px;margin:0 auto;padding:28px 16px 60px}
+header .brand{font-family:var(--display);font-style:italic;font-weight:700;font-size:clamp(38px,7vw,60px);line-height:1;margin:0;color:var(--accent);letter-spacing:.01em}
+header .brand span{color:var(--gold)}
+header .rule{height:2px;width:72px;background:var(--gold);border-radius:2px;margin:12px 0 14px}
+header h1{font-family:var(--display);font-weight:700;font-size:clamp(20px,3.4vw,28px);line-height:1.2;margin:0 0 8px;text-wrap:balance}
+header p{margin:0;color:var(--muted);max-width:60ch}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;margin-top:26px;align-items:start}
+@media (max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.stack{display:flex;flex-direction:column;gap:16px;min-width:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.card h2{font-family:var(--display);font-weight:600;font-size:15px;margin:0 0 14px;display:flex;gap:10px;align-items:center}
+.card h2 .n{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--soft);color:var(--accent);font-size:13px;font-family:var(--body);font-weight:700}
+label{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin-bottom:4px}
+input,select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:9px 10px;min-width:0}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.hint{font-size:12.5px;color:var(--muted);margin:8px 0 0}
+.wt{display:flex;gap:8px;align-items:stretch}
+.wt input{text-align:center;font-weight:700;font-size:18px}
+.sq{flex:0 0 42px;font:inherit;font-size:20px;font-weight:700;border:1px solid var(--line);background:var(--soft);color:var(--accent);border-radius:9px;cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{font:inherit;font-size:14px;font-weight:600;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:7px 14px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.lockbox{margin-top:12px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--soft);border-radius:10px;padding:10px 12px;font-size:13.5px}
+.lockbox p{margin:0;flex:1 1 220px}
+.saved{display:flex;gap:8px;flex-wrap:wrap;align-items:stretch}
+.saved select{flex:1 1 200px;width:auto}
+.warn{margin:12px 0 0;padding:10px 12px;border-radius:10px;border:1px solid var(--gold);background:var(--soft);font-size:13.5px}
+.warn b{color:var(--warn)}
+details.move{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px}
+details.move summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--accent)}
+details.move .btns{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+details.move textarea{min-height:90px;font-size:12.5px;font-family:ui-monospace,Consolas,monospace}
+/* ingredients */
+.ing{border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:12px;margin-bottom:10px}
+.ing input.sub{margin-top:6px}
+.ing .r2{display:grid;grid-template-columns:minmax(0,1fr) 74px minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) 32px;gap:8px;margin-top:10px;align-items:end}
+.ing .cost{font-weight:700;font-variant-numeric:tabular-nums;padding:9px 0;text-align:right}
+.ing .x{background:none;border:none;color:var(--muted);font-size:22px;cursor:pointer;border-radius:6px;padding:0;height:40px}
+.ing .x:hover{color:var(--accent)}
+.tag{font-size:12px;margin-top:8px;color:var(--muted);min-height:1em}
+.tag.ok{color:var(--good)} .tag.none{color:var(--warn)}
+@media (max-width:620px){
+  .ing .r2{grid-template-columns:1fr 1fr 1fr 32px}
+  .ing .r2 .cost{grid-column:1 / 4;text-align:left;padding:0}
+  .ing .r2 .cost::before{content:"Стоимость: ";font-weight:500;color:var(--muted)}
+}
+.subtotal{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line);font-weight:700}
+.btn{font:inherit;font-weight:700;border:none;border-radius:10px;padding:11px 16px;cursor:pointer}
+.btn.ghost{background:var(--soft);color:var(--accent)}
+.btn.main{background:var(--accent);color:var(--accent-ink);width:100%;font-size:17px;padding:14px 16px;box-shadow:inset 0 -3px 0 var(--gold)}
+.btn:hover{filter:brightness(1.06)}
+.result{position:sticky;top:16px;display:flex;flex-direction:column;gap:14px}
+@media (max-width:860px){.result{position:static}}
+.price{background:var(--hero-bg);color:var(--hero-ink);border:1px solid var(--gold);border-radius:14px;padding:18px}
+.price small{display:block;font-size:13px;font-weight:600;opacity:.85}
+.price .big{color:var(--hero-gold);font-family:var(--display);font-weight:700;font-size:clamp(30px,6vw,40px);line-height:1.1;margin:4px 0 2px;font-variant-numeric:tabular-nums}
+.price .kg{font-weight:600;font-variant-numeric:tabular-nums}
+.left{border:2px solid var(--gold);border-radius:14px;padding:14px 16px;background:var(--card)}
+.left small{font-size:13px;font-weight:600;color:var(--muted);display:block}
+.left b{font-family:var(--display);font-weight:700;font-size:24px;color:var(--accent);font-variant-numeric:tabular-nums}
+.left p{margin:4px 0 0;font-size:13px;color:var(--muted)}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.kpi small{display:block;font-size:12px;font-weight:600;color:var(--muted)}
+.kpi b{font-variant-numeric:tabular-nums;font-size:17px}
+.break{border-radius:14px;padding:12px 16px;background:var(--soft);font-size:14px}
+.break b{color:var(--warn);font-variant-numeric:tabular-nums}
+.lines{margin:0;padding:0;list-style:none;font-size:14px}
+.lines li{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.lines li:last-child{border:none}
+.lines li span:first-child{color:var(--muted)}
+.lines li.tot{font-weight:700}
+textarea{min-height:150px;resize:vertical;font-size:14px;line-height:1.5}
+.copyrow{display:flex;gap:10px;align-items:center;margin-top:8px}
+.copyrow span{font-size:13px;color:var(--good);font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand" aria-label="Bake n Sing">Bake <span>n</span> Sing</div>
+    <div class="rule"></div>
+    <h1>Сколько брать за торт</h1>
+    <p>Выберите продукты из своего списка, укажите количество и своё время. Калькулятор покажет цену торта, цену за килограмм, сколько остаётся вам и сколько вы зарабатываете в час.</p>
+  </header>
+
+  <div class="grid">
+    <div class="stack">
+
+      <section class="card">
+        <h2>Мои торты</h2>
+        <div class="saved">
+          <select id="recSel" aria-label="Сохранённые торты"></select>
+          <button class="btn ghost" id="recSave" type="button">Сохранить этот торт</button>
+          <button class="btn ghost" id="recDel" type="button">Удалить</button>
+        </div>
+        <p class="hint" id="recMsg">Торт сохраняется под названием из поля «Название» ниже вместе с продуктами, ценами и расходами. Хранится в этом браузере.</p>
+        <p class="warn" id="storeWarn" hidden><b>Здесь торты не сохранятся после закрытия страницы.</b> Этот браузер не даёт калькулятору хранить данные. Так бывает внутри Telegram, в приложении Claude, в режиме инкогнито или при открытии файла из превью. Откройте калькулятор в обычном браузере (Chrome, Safari, Яндекс) или сохраните торты файлом ниже.</p>
+        <details class="move" id="moveBox">
+          <summary>Сохранить торты файлом или перенести на другое устройство</summary>
+          <div class="btns">
+            <button class="btn ghost" id="expFile" type="button">Скачать файл с тортами</button>
+            <button class="btn ghost" id="impFileBtn" type="button">Загрузить из файла</button>
+            <input type="file" id="impFile" accept=".json,application/json,text/plain" hidden>
+          </div>
+          <div class="btns">
+            <button class="btn ghost" id="expCode" type="button">Показать код тортов</button>
+            <button class="btn ghost" id="impCode" type="button">Загрузить из кода</button>
+          </div>
+          <textarea id="codeBox" aria-label="Код тортов" placeholder="Нажмите «Показать код тортов» и скопируйте его себе в заметки. Чтобы вернуть торты, вставьте код сюда и нажмите «Загрузить из кода»."></textarea>
+          <p class="hint">Файл или код можно открыть на другом телефоне или компьютере. Торты с такими же названиями заменятся, остальные добавятся. Ваши поправленные цены переносятся тоже.</p>
+        </details>
+      </section>
+
+      <section class="card">
+        <h2><span class="n">1</span>Торт</h2>
+        <div class="row2">
+          <div><label for="cname">Название</label><input id="cname" type="text" value="Медовик"></div>
+          <div><label for="cweight">Вес готового торта, кг</label>
+            <div class="wt"><button class="sq" id="wMinus" type="button" aria-label="Уменьшить вес">−</button><input id="cweight" type="text" inputmode="decimal" value="2"><button class="sq" id="wPlus" type="button" aria-label="Увеличить вес">+</button></div>
+          </div>
+        </div>
+        <div class="chips" id="wChips" role="group" aria-label="Быстрый выбор веса"></div>
+        <div class="lockbox"><p id="lockText"></p><button class="btn ghost" id="lockBtn" type="button"></button></div>
+      </section>
+
+      <section class="card">
+        <h2><span class="n">2</span>Продукты</h2>
+        <div id="ings"></div>
+        <button class="btn ghost" id="addIng" type="button">+ Добавить продукт</button>
+        <div class="subtotal"><span>Продукты, итого</span><span id="ingTotal">0 ₽</span></div>
+        <p class="hint">Выберите продукт из списка: подставятся вес упаковки и цена из вашего списка. Цену можно поправить, калькулятор запомнит новую. Нужного нет в списке? Выберите «Свой продукт» и впишите название, вес и цену упаковки.</p>
+      </section>
+
+      <section class="card">
+        <h2><span class="n">3</span>Прочие расходы на один торт, ₽</h2>
+        <div class="row2">
+          <div><label for="pack">Упаковка (коробка, подложка, лента)</label><input id="pack" type="text" inputmode="decimal" value="134"></div>
+          <div><label for="decor">Декор (топпер, свежие ягоды, краситель)</label><input id="decor" type="text" inputmode="decimal" value="250"></div>
+          <div><label for="util">Свет, газ и износ техники</label><input id="util" type="text" inputmode="decimal" value="80"></div>
+          <div><label for="deliv">Доставка (такси, бензин)</label><input id="deliv" type="text" inputmode="decimal" value="300"></div>
+        </div>
+        <p class="hint">Доставка идёт в смету отдельной строкой. Наценка на неё не добавляется.</p>
+      </section>
+
+      <section class="card">
+        <h2><span class="n">4</span>Ваше время</h2>
+        <div class="row2">
+          <div><label for="hours">Сколько часов вы работаете над тортом</label><input id="hours" type="text" inputmode="decimal" value="5"></div>
+          <div><label for="rate">Сколько стоит ваш час, ₽</label><input id="rate" type="text" inputmode="decimal" value="400"></div>
+        </div>
+        <p class="hint">Считайте всё: закупку, выпечку, сборку, украшение, уборку и переписку с клиентом.</p>
+      </section>
+
+      <section class="card">
+        <h2><span class="n">5</span>Наценка и налог</h2>
+        <div class="row2">
+          <div><label for="markup">Наценка, %</label><input id="markup" type="text" inputmode="decimal" value="20"></div>
+          <div><label for="round">Округлять цену вверх</label>
+            <select id="round"><option value="1">Не округлять</option><option value="10">до 10 ₽</option><option value="50" selected>до 50 ₽</option><option value="100">до 100 ₽</option></select></div>
+        </div>
+        <label style="margin-top:12px">Налог самозанятого</label>
+        <div class="chips" id="taxChips" role="group" aria-label="Налог" style="margin-top:0"></div>
+        <p class="hint">Наценка идёт сверху на расходы и ваше время. Это запас на подорожание продуктов, неудачный корж и правки клиента.</p>
+      </section>
+
+      <button class="btn main" id="go" type="button">Посчитать</button>
+    </div>
+
+    <aside class="result" aria-live="polite">
+      <div class="price">
+        <small>Берите за торт</small>
+        <div class="big" id="rPrice">0 ₽</div>
+        <div class="kg" id="rKg">0 ₽ за кг</div>
+      </div>
+      <div class="left">
+        <small>Остаётся вам после продуктов и налога</small>
+        <b id="rLeft">0 ₽</b>
+        <p id="rLeftNote"></p>
+      </div>
+      <div class="kpis">
+        <div class="kpi"><small>Выходит за час</small><b id="rHour">0 ₽/ч</b></div>
+        <div class="kpi"><small>Продукты в цене</small><b id="rShare">0%</b></div>
+      </div>
+      <div class="break" id="rBreak"></div>
+      <div class="card" style="padding:14px 16px">
+        <ul class="lines" id="rLines"></ul>
+      </div>
+    </aside>
+  </div>
+
+  <section class="card" style="margin-top:24px">
+    <h2>Смета для клиента</h2>
+    <textarea id="estimate" readonly></textarea>
+    <div class="copyrow"><button class="btn ghost" id="copy" type="button">Скопировать смету</button><span id="copied"></span></div>
+    <p class="hint">В смету попадают только цена торта, доставка и итог. Ваши расходы и наценка клиенту не видны.</p>
+  </section>
+  <section class="card" id="installCard" style="margin-top:16px" hidden>
+    <h2>Поставить на телефон как приложение</h2>
+    <p class="hint" style="margin-top:0"><b>iPhone:</b> откройте эту страницу в Safari, нажмите «Поделиться» (квадрат со стрелкой) и выберите «На экран Домой».<br><b>Android:</b> откройте в Chrome или Яндекс.Браузере, нажмите меню (три точки) и выберите «Добавить на главный экран» или «Установить приложение».<br>Появится значок Bake n Sing. После первого открытия калькулятор работает и без интернета, а торты хранятся в телефоне.</p>
+  </section>
+</div>
+
+<script>
+(function(){
+  var KEY='cake-calc-v5',RKEY='cake-calc-recipes-v5';
+  var TAXES=[['4','4% (клиент физлицо)'],['6','6% (клиент юрлицо или ИП)'],['0','Без налога']];
+  var WEIGHTS=[1,1.5,2,2.5,3,4,5];
+
+  /* Ваш список: название, единица, вес упаковки, цена упаковки */
+  var CAT=[
+    {id:'butter',n:'Сливочное масло Экомилк, 180 г',u:'г',s:180,p:180},
+    {id:'flour',n:'Мука «Французская штучка», 1 кг',u:'г',s:1000,p:156},
+    {id:'cocoa',n:'Какао Barry, 2 кг',u:'г',s:2000,p:2474},
+    {id:'sugar',n:'Сахар, 1 кг',u:'г',s:1000,p:55},
+    {id:'soda',n:'Сода, 500 г',u:'г',s:500,p:39},
+    {id:'salt',n:'Соль, 500 г',u:'г',s:500,p:89},
+    {id:'eggs',n:'Яйца, 10 шт',u:'шт',s:10,p:150},
+    {id:'sour',n:'Сметана 20%, 300 г',u:'г',s:300,p:90},
+    {id:'milk',n:'Молоко 3,2%, 430 мл',u:'мл',s:430,p:54},
+    {id:'oilveg',n:'Растительное масло, 1 л',u:'мл',s:1000,p:119},
+    {id:'cheese',n:'Сыр Hochland, 400 г',u:'г',s:400,p:300},
+    {id:'gelatin',n:'Желатин, 10 г',u:'г',s:10,p:59},
+    {id:'vanilla',n:'Ванильный сахар, 15 г',u:'г',s:15,p:25},
+    {id:'starch',n:'Кукурузный крахмал, 200 г',u:'г',s:200,p:48},
+    {id:'cream',n:'Сливки, 1 л',u:'мл',s:1000,p:370},
+    {id:'mascarpone',n:'Маскарпоне, 250 г',u:'г',s:250,p:370},
+    {id:'milkchoc',n:'Шоколад молочный, 80 г',u:'г',s:80,p:79},
+    {id:'darkchoc',n:'Шоколад тёмный, 75 г',u:'г',s:75,p:149},
+    {id:'oreo',n:'Печенье Oreo, 95 г',u:'г',s:95,p:80},
+    {id:'oilsun',n:'Подсолнечное масло, 690 г',u:'г',s:690,p:159},
+    {id:'kefir',n:'Кефир, 930 г',u:'г',s:930,p:80},
+    {id:'cherry',n:'Вишня замороженная, 300 г',u:'г',s:300,p:339},
+    {id:'baking',n:'Разрыхлитель, 10 г',u:'г',s:10,p:19},
+    {id:'brown',n:'Коричневый сахар, 500 г',u:'г',s:500,p:124},
+    {id:'honey',n:'Мёд, 250 г',u:'г',s:250,p:200},
+    {id:'cherrypuree',n:'Вишнёвое пюре, 1 кг',u:'г',s:1000,p:739},
+    {id:'milk900',n:'Молоко, 900 мл',u:'мл',s:900,p:104},
+    {id:'condensed',n:'Сгущённое молоко, 280 г',u:'г',s:280,p:170},
+    {id:'peanut',n:'Арахисовая паста, 150 г',u:'г',s:150,p:205}
+  ];
+  var DEFAULT_ROWS=[['flour',400],['sugar',200],['honey',100],['eggs',3],['sour',600],['soda',5],['butter',100]];
+
+  var $=function(id){return document.getElementById(id)};
+  var rows=[],taxV='4',mem={},W=2,baseW=2,locked=true,recipes={};
+  var FIELDS=['cname','pack','decor','util','deliv','hours','rate','markup','round'];
+
+  function num(v){var x=parseFloat(String(v).replace(/\s/g,'').replace(',','.'));return isFinite(x)&&x>0?x:0}
+  function fmt(x){return new Intl.NumberFormat('ru-RU',{maximumFractionDigits:0}).format(Math.round(x))+' ₽'}
+  function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function today(){var d=new Date();return ('0'+d.getDate()).slice(-2)+'.'+('0'+(d.getMonth()+1)).slice(-2)+'.'+d.getFullYear()}
+  function byId(id){for(var i=0;i<CAT.length;i++)if(CAT[i].id===id)return CAT[i];return null}
+  function kk(){return locked&&baseW>0?W/baseW:1}
+  function rowQ(r){return (r.qb||0)*kk()}
+  function fq(x){return String(Math.round(x*10)/10).replace('.',',')}
+  function fw(x){return String(Math.round(x*100)/100).replace('.',',')}
+  function qText(r){return r.qb>0?fq(rowQ(r)):''}
+  function rowCost(r){var s=num(r.s);return s?rowQ(r)/s*num(r.p):0}
+  function syncW(){$('cweight').value=fw(W)}
+  function syncQ(){rows.forEach(function(r,j){var el=$('q'+j);if(el)el.value=qText(r)})}
+
+  /* цена из вашего списка или ваша запомненная */
+  function loadPrice(r){
+    var c=byId(r.cat);if(!c)return;
+    r.u=c.u;
+    var m=mem[r.cat];
+    if(m){r.p=m.p;r.s=m.s;r.src='mine';r.d=m.d}
+    else{r.p=String(c.p);r.s=String(c.s);r.src='list';r.d=''}
+  }
+  function newRow(cat,q){var r={cat:cat,n:'',qb:q,u:'г',p:'',s:'',src:null,d:''};loadPrice(r);return r}
+  function tagInfo(r){
+    if(!byId(r.cat))return {t:'',c:''};
+    if(r.src==='mine')return {t:'ваша цена'+(r.d?', '+r.d:''),c:'ok'};
+    return {t:'цена из вашего списка',c:'ok'};
+  }
+  function refreshTag(i){var el=$('t'+i);if(!el)return;var g=tagInfo(rows[i]);el.textContent=g.t;el.className='tag '+g.c}
+
+  function setW(w,syncInput){
+    if(!(w>0))return;
+    W=w;if(!locked)baseW=w;
+    if(syncInput)syncW();
+    syncQ();update();
+  }
+  /* изменили количество продукта: в режиме пересчёта меняется вес торта и все остальные продукты */
+  function onQ(i,val){
+    var r=rows[i],t=num(val);
+    if(!locked){r.qb=t;update();return}
+    if(t<=0){$('q'+i).value=qText(r);return}
+    if(r.qb>0){W=baseW*t/r.qb}else{r.qb=t/kk()}
+    syncW();syncQ();update();
+  }
+  function renderLock(){
+    $('lockText').textContent=locked
+      ?'Рецепт рассчитан на '+fw(baseW)+' кг. Меняйте вес торта или количество любого продукта, и всё остальное пересчитается.'
+      :'Режим настройки рецепта: впишите продукты на нужный вес торта. Потом нажмите «Зафиксировать рецепт».';
+    $('lockBtn').textContent=locked?'Изменить рецепт':'Зафиксировать рецепт';
+  }
+
+  function optionsProducts(sel){
+    var h='<option value="">Выберите продукт…</option>';
+    CAT.forEach(function(c){h+='<option value="'+c.id+'"'+(sel===c.id?' selected':'')+'>'+esc(c.n)+'</option>'});
+    h+='<option value="__custom"'+(sel==='__custom'?' selected':'')+'>Свой продукт…</option>';
+    return h;
+  }
+
+  function renderRows(){
+    var box=$('ings');box.innerHTML='';
+    rows.forEach(function(r,i){
+      var custom=r.cat==='__custom';
+      var d=document.createElement('div');d.className='ing';
+      d.innerHTML=
+        '<div><label for="pc'+i+'">Продукт</label><select id="pc'+i+'">'+optionsProducts(r.cat)+'</select>'+
+          '<input class="sub" type="text" id="pn'+i+'" value="'+esc(r.n)+'" placeholder="Название продукта" aria-label="Название продукта"'+(custom?'':' hidden')+'></div>'+
+        '<div class="r2">'+
+          '<div><label for="q'+i+'">Сколько нужно</label><input type="text" inputmode="decimal" id="q'+i+'" value="'+esc(qText(r))+'"></div>'+
+          '<div><label for="u'+i+'">Ед.</label><select id="u'+i+'"><option>г</option><option>мл</option><option>шт</option></select></div>'+
+          '<div><label for="s'+i+'">В упаковке</label><input type="text" inputmode="decimal" id="s'+i+'" value="'+esc(r.s)+'"></div>'+
+          '<div><label for="p'+i+'">Цена упаковки, ₽</label><input type="text" inputmode="decimal" id="p'+i+'" value="'+esc(r.p)+'"></div>'+
+          '<div class="cost" id="c'+i+'">0 ₽</div>'+
+          '<button class="x" type="button" id="x'+i+'" aria-label="Удалить продукт">×</button>'+
+        '</div>'+
+        '<div class="tag" id="t'+i+'"></div>';
+      box.appendChild(d);
+      $('u'+i).value=r.u||'г';
+      refreshTag(i);
+
+      $('pc'+i).addEventListener('change',function(e){
+        var v=e.target.value;r.cat=v;
+        if(v==='__custom'){r.p='';r.s='';r.src=null;r.d=''}
+        else if(v){r.n='';loadPrice(r)}
+        else{r.p='';r.s='';r.src=null}
+        renderRows();update();
+      });
+      $('pn'+i).addEventListener('input',function(e){r.n=e.target.value;update()});
+      $('q'+i).addEventListener(locked?'change':'input',function(e){onQ(i,e.target.value)});
+      $('u'+i).addEventListener('change',function(e){r.u=e.target.value;update()});
+      ['p','s'].forEach(function(k){
+        $(k+i).addEventListener('input',function(e){
+          r[k]=e.target.value;
+          if(byId(r.cat)){mem[r.cat]={p:r.p,s:r.s,d:today()};r.src='mine';r.d=today()}
+          refreshTag(i);update();
+        });
+      });
+      $('x'+i).addEventListener('click',function(){rows.splice(i,1);renderRows();update()});
+    });
+  }
+
+  function renderChips(){
+    var tc=$('taxChips');tc.innerHTML='';
+    TAXES.forEach(function(t){
+      var b=document.createElement('button');b.type='button';b.className='chip';b.textContent=t[1];
+      b.setAttribute('aria-pressed',String(t[0]===taxV));
+      b.addEventListener('click',function(){taxV=t[0];renderChips();update()});
+      tc.appendChild(b);
+    });
+    var wc=$('wChips');wc.innerHTML='';
+    WEIGHTS.forEach(function(w){
+      var b=document.createElement('button');b.type='button';b.className='chip';b.textContent=String(w).replace('.',',')+' кг';
+      b.setAttribute('aria-pressed',String(Math.abs(W-w)<0.001));
+      b.addEventListener('click',function(){setW(w,true)});
+      wc.appendChild(b);
+    });
+  }
+
+  function calc(){
+    var ing=0;rows.forEach(function(r){ing+=rowCost(r)});
+    var pack=num($('pack').value),decor=num($('decor').value),util=num($('util').value),deliv=num($('deliv').value);
+    var hours=num($('hours').value),rate=num($('rate').value);
+    var m=num($('markup').value)/100,t=num(taxV)/100,step=num($('round').value)||1;
+    var weight=W;
+    var materials=ing+pack+decor+util;
+    var expenses=materials+deliv;
+    var work=hours*rate;
+    var withMarkup=(materials+work)*(1+m);
+    var raw=(withMarkup+deliv)/(1-t);
+    var total=Math.ceil(raw/step-1e-9)*step;
+    var tax=total*t;
+    var left=total-tax-expenses;
+    var delivClient=deliv/(1-t);
+    var cake=total-delivClient;
+    return {ing:ing,pack:pack,decor:decor,util:util,deliv:deliv,work:work,hours:hours,
+      expenses:expenses,total:total,tax:tax,left:left,delivClient:delivClient,cake:cake,
+      perKg:weight?cake/weight:0,weight:weight,
+      perHour:hours?left/hours:0,share:cake?ing/cake:0,
+      breakEven:Math.ceil(expenses/(1-t)),withWork:Math.ceil((expenses+work)/(1-t))};
+  }
+
+  function update(){
+    rows.forEach(function(r,i){var c=$('c'+i);if(c)c.textContent=fmt(rowCost(r))});
+    var wc=$('wChips');
+    if(wc){Array.prototype.forEach.call(wc.children,function(b,i){b.setAttribute('aria-pressed',String(Math.abs(W-WEIGHTS[i])<0.001))})}
+    var c=calc();
+    $('ingTotal').textContent=fmt(c.ing);
+    $('rPrice').textContent=fmt(c.cake);
+    $('rKg').textContent=c.weight?(fmt(c.perKg)+' за кг'):'Укажите вес торта';
+    $('rLeft').textContent=fmt(c.left);
+    $('rLeftNote').textContent='Из них оплата вашего времени '+fmt(c.work)+' и наценка с округлением '+fmt(c.left-c.work)+'.';
+    $('rHour').textContent=c.hours?fmt(c.perHour)+'/ч':'нет часов';
+    $('rShare').textContent=Math.round(c.share*100)+'%';
+    $('rBreak').innerHTML='Чтобы не уйти в минус: <b>'+fmt(c.breakEven)+'</b> (продукты, расходы и налог). Чтобы ещё и получить за своё время: <b>'+fmt(c.withWork)+'</b>.';
+    var L=[['Продукты',c.ing],['Упаковка',c.pack],['Декор',c.decor],['Свет, газ, износ',c.util],['Доставка',c.deliv],
+      ['Ваше время ('+num($('hours').value)+' ч)',c.work],['Налог',c.tax]];
+    $('rLines').innerHTML=L.map(function(x){return '<li><span>'+x[0]+'</span><span>'+fmt(x[1])+'</span></li>'}).join('')+
+      '<li class="tot"><span>Всего с доставкой</span><span>'+fmt(c.total)+'</span></li>';
+    var name=$('cname').value.trim()||'торт';
+    $('estimate').value='Смета на торт «'+name+'»'+(c.weight?', '+fw(c.weight)+' кг':'')+'\n\n'+
+      'Торт: '+fmt(c.cake)+(c.weight?' ('+fmt(c.perKg)+' за кг)':'')+'\n'+
+      (c.deliv?'Доставка: '+fmt(c.delivClient)+'\n':'')+
+      '\nИтого: '+fmt(c.total);
+    save();
+  }
+
+  function save(){
+    try{
+      var f={};FIELDS.forEach(function(id){f[id]=$(id).value});
+      localStorage.setItem(KEY,JSON.stringify({rows:rows,f:f,tax:taxV,mem:mem,W:W,baseW:baseW,locked:locked}));
+    }catch(e){}
+  }
+  function load(){
+    try{
+      var raw=localStorage.getItem(KEY);if(!raw)return false;
+      var d=JSON.parse(raw);
+      if(!d||!Array.isArray(d.rows)||!d.rows.length)return false;
+      rows=d.rows;
+      if(d.W>0)W=d.W;if(d.baseW>0)baseW=d.baseW;if(typeof d.locked==='boolean')locked=d.locked;
+      if(d.tax)taxV=d.tax;
+      if(d.mem)mem=d.mem;
+      Object.keys(d.f||{}).forEach(function(id){if($(id))$(id).value=d.f[id]});
+      return true;
+    }catch(e){return false}
+  }
+
+  if(!load()){rows=DEFAULT_ROWS.map(function(x){return newRow(x[0],x[1])})}
+  syncW();renderLock();renderChips();renderRows();
+  FIELDS.forEach(function(id){$(id).addEventListener('input',update);$(id).addEventListener('change',update)});
+  $('cweight').addEventListener('input',function(e){setW(num(e.target.value),false)});
+  $('wMinus').addEventListener('click',function(){setW(Math.max(0.5,Math.round((W-0.5)*100)/100),true)});
+  $('wPlus').addEventListener('click',function(){setW(Math.round((W+0.5)*100)/100,true)});
+  $('lockBtn').addEventListener('click',function(){
+    if(locked){rows.forEach(function(r){r.qb=rowQ(r)});baseW=W;locked=false}
+    else{baseW=W;locked=true}
+    renderLock();renderRows();update();
+  });
+  $('addIng').addEventListener('click',function(){
+    rows.push({cat:'',n:'',qb:0,u:'г',p:'',s:'',src:null,d:''});
+    renderRows();update();
+    $('pc'+(rows.length-1)).focus();
+  });
+
+  /* сохранённые торты */
+  function storeOK(){try{var k='__cc_test';localStorage.setItem(k,'1');var ok=localStorage.getItem(k)==='1';localStorage.removeItem(k);return ok}catch(e){return false}}
+  var STORE=storeOK();
+  if(!STORE){$('storeWarn').hidden=false;$('moveBox').open=true}
+  function persistRec(){
+    try{localStorage.setItem(RKEY,JSON.stringify(recipes));return localStorage.getItem(RKEY)!==null}catch(e){return false}
+  }
+  function msg(t){$('recMsg').textContent=t}
+  function refreshSel(sel){
+    var h='<option value="">Выберите сохранённый торт…</option>';
+    Object.keys(recipes).sort().forEach(function(n){h+='<option value="'+esc(n)+'"'+(n===sel?' selected':'')+'>'+esc(n)+'</option>'});
+    $('recSel').innerHTML=h;
+  }
+  try{var rr=localStorage.getItem(RKEY);if(rr)recipes=JSON.parse(rr)||{}}catch(e){recipes={}}
+  refreshSel('');
+  $('recSave').addEventListener('click',function(){
+    var n=$('cname').value.trim();
+    if(!n){msg('Впишите название торта в поле «Название» ниже, и я сохраню его под этим именем.');return}
+    var f={};FIELDS.forEach(function(id){f[id]=$(id).value});
+    recipes[n]={rows:JSON.parse(JSON.stringify(rows)),W:W,baseW:baseW,locked:locked,f:f,tax:taxV};
+    var ok=persistRec();refreshSel(n);
+    if(ok){msg('Сохранено: «'+n+'». Загрузить его можно из списка выше.')}
+    else{msg('«'+n+'» в списке, но только до закрытия страницы: этот браузер не даёт хранить данные. Скачайте файл с тортами ниже или откройте калькулятор в обычном браузере.');$('storeWarn').hidden=false;$('moveBox').open=true}
+  });
+  $('recSel').addEventListener('change',function(e){
+    var n=e.target.value,d=recipes[n];if(!d)return;
+    rows=JSON.parse(JSON.stringify(d.rows));W=d.W>0?d.W:2;baseW=d.baseW>0?d.baseW:W;locked=d.locked!==false;taxV=d.tax||'4';
+    Object.keys(d.f||{}).forEach(function(id){if($(id))$(id).value=d.f[id]});
+    syncW();renderChips();renderRows();renderLock();update();
+    msg('Загружен торт «'+n+'». Меняйте вес, и продукты пересчитаются.');
+  });
+  var delArmed=false,delTimer=null;
+  $('recDel').addEventListener('click',function(){
+    var n=$('recSel').value;
+    if(!n){msg('Сначала выберите торт в списке.');return}
+    if(!delArmed){delArmed=true;$('recDel').textContent='Точно удалить?';delTimer=setTimeout(function(){delArmed=false;$('recDel').textContent='Удалить'},3000);return}
+    clearTimeout(delTimer);delArmed=false;$('recDel').textContent='Удалить';
+    delete recipes[n];persistRec();refreshSel('');msg('Удалён торт «'+n+'».');
+  });
+
+  var DL=null;
+  try{if(window.claude&&typeof window.claude.use==='function'){window.claude.use('downloads').then(function(d){DL=d},function(){})}}catch(e){}
+  function packAll(){return JSON.stringify({app:'bake-n-sing',v:5,recipes:recipes,mem:mem})}
+  function unpack(text){
+    var d=JSON.parse(String(text).trim());
+    var rec=d&&d.recipes?d.recipes:d;
+    if(!rec||typeof rec!=='object'||Array.isArray(rec))throw new Error('bad');
+    var n=0;
+    Object.keys(rec).forEach(function(k){var r=rec[k];if(r&&Array.isArray(r.rows)){recipes[k]=r;n++}});
+    if(d&&d.mem&&typeof d.mem==='object'){Object.keys(d.mem).forEach(function(k){mem[k]=d.mem[k]})}
+    if(!n)throw new Error('empty');
+    persistRec();save();refreshSel('');
+    return n;
+  }
+  $('expFile').addEventListener('click',function(){
+    if(!Object.keys(recipes).length){msg('Пока нет сохранённых тортов. Сначала нажмите «Сохранить этот торт».');return}
+    var fname='bake-n-sing-torty-'+today().replace(/\./g,'-')+'.json';
+    if(DL){
+      DL.save({filename:fname,data:packAll()}).then(function(){msg('Файл с тортами сохранён.')},function(){msg('Файл не сохранился. Нажмите «Показать код тортов» и сохраните код в заметки.')});
+      return;
+    }
+    try{
+      var blob=new Blob([packAll()],{type:'application/json'});
+      var a=document.createElement('a');a.href=URL.createObjectURL(blob);
+      a.download=fname;
+      document.body.appendChild(a);a.click();
+      setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1000);
+      msg('Файл скачан. Если ничего не скачалось, нажмите «Показать код тортов» и сохраните код в заметки.');
+    }catch(e){msg('Здесь скачать не получилось. Нажмите «Показать код тортов» и сохраните код в заметки.')}
+  });
+  $('impFileBtn').addEventListener('click',function(){$('impFile').click()});
+  $('impFile').addEventListener('change',function(e){
+    var f=e.target.files&&e.target.files[0];if(!f)return;
+    var rd=new FileReader();
+    rd.onload=function(){try{var n=unpack(rd.result);msg('Загружено тортов: '+n+'. Выберите торт в списке выше.')}catch(err){msg('Не получилось прочитать файл. Нужен файл, скачанный из этого калькулятора.')}e.target.value=''};
+    rd.readAsText(f);
+  });
+  $('expCode').addEventListener('click',function(){
+    if(!Object.keys(recipes).length){msg('Пока нет сохранённых тортов. Сначала нажмите «Сохранить этот торт».');return}
+    var box=$('codeBox');box.value=packAll();box.focus();box.select();
+    try{navigator.clipboard.writeText(box.value).then(function(){msg('Код скопирован. Вставьте его в заметки или отправьте себе в чат.')},function(){msg('Код выделен. Скопируйте его и сохраните в заметки.')})}catch(e){msg('Код выделен. Скопируйте его и сохраните в заметки.')}
+  });
+  $('impCode').addEventListener('click',function(){
+    var t=$('codeBox').value;
+    if(!t.trim()){msg('Вставьте код тортов в поле и нажмите ещё раз.');return}
+    try{var n=unpack(t);msg('Загружено тортов: '+n+'. Выберите торт в списке выше.')}catch(e){msg('Код не подходит. Скопируйте его целиком, от первой до последней фигурной скобки.')}
+  });
+
+  $('go').addEventListener('click',function(){
+    update();
+    if(window.matchMedia('(max-width:860px)').matches){document.querySelector('.result').scrollIntoView({behavior:'smooth',block:'start'})}
+  });
+  $('copy').addEventListener('click',function(){
+    var t=$('estimate').value,m=$('copied');
+    function ok(){m.textContent='Скопировано';setTimeout(function(){m.textContent=''},2000)}
+    function fallback(){var ta=$('estimate');ta.removeAttribute('readonly');ta.select();try{document.execCommand('copy');ok()}catch(e){m.textContent='Выделите текст и скопируйте вручную'}ta.setAttribute('readonly','')}
+    try{navigator.clipboard.writeText(t).then(ok,fallback)}catch(e){fallback()}
+  });
+  update();
+  /* офлайн-режим: работает, когда страница открыта с сайта */
+  var standalone=(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||window.navigator.standalone===true;
+  if(/^https?:$/.test(location.protocol)&&!standalone&&!window.claude){$('installCard').hidden=false}
+  if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&!window.claude){
+    window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
+  }
+  /* просим браузер не стирать сохранённые торты */
+  try{if(navigator.storage&&navigator.storage.persist){navigator.storage.persist()}}catch(e){}
+})();
+</script>
+</body>
+</html>
